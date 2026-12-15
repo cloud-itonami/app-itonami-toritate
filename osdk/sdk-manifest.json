@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-toritate-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiToritate",
+  "ontologySha256": "423cacd8c79961dbb4394f4a9606ccbecf5774335096e7f26fa59aab88a97bf8",
+  "ontologyMetadataSha256": "bec5f117f6d43c44b1c989a62b9a3da3283844bd9e105957cf587f52452f7e89",
+  "sdkTreeSha256": "69c811bc9f758511220378d181401c0f3fb7cfbf0acde36284a3d1283959a013",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "d5e19ab73d91be9717fb74a52944c45688b03ab2582cad15c72f164b61a5dd25"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "dcfb53e80f6d4dfec342e1f80128931d26dfb5b2be728c39fdcc5d2b452d8413"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "20af2f9f78947c32868e2491866a6977c38c09f7f66e8afa4ff97dddf95d78ef"
+    },
+    {
+      "path": "sdk/ontology/actions/computeImputedIncome.ts",
+      "sha256": "b6df9588878d4e28b947485dd2ba00af7068a4fcc1dd4a7dd027c6ebd3e27c8a"
+    },
+    {
+      "path": "sdk/ontology/actions/fileAuditObservation.ts",
+      "sha256": "45e1b911b513c40c3f9c88a5e3ca217034fb038632406f19d151d86794b133b2"
+    },
+    {
+      "path": "sdk/ontology/actions/postLedgerEntry.ts",
+      "sha256": "3983a91e2c26a90950527ce9524fa838bf80aa07aa58596cf493ac47abbafe13"
+    },
+    {
+      "path": "sdk/ontology/actions/recordSecuritiesDonation.ts",
+      "sha256": "6c3a7854dc7815217cf2cd94d1766d04f28cece733974dea37a15fdccb302dc2"
+    },
+    {
+      "path": "sdk/ontology/actions/signFinancialAttestation.ts",
+      "sha256": "2258bfe9b66b26dd2713755daef437e4fd3efbbd2d5fcbcb4a9f08b7d03a7d0a"
+    },
+    {
+      "path": "sdk/ontology/actions/validateCharterGates.ts",
+      "sha256": "bf23d0ab3deee5dc82be2dacc119f26eef04aa743315a98939a4086b2844592c"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "936ea4c019eec2e3f2fccb1873851830555231c9aab595095353e8fe685d7dea"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "a8673defa04bd1a395079758586b555ffb2c4198dab7a2b2e2ea7b3ede3b9086"
+    },
+    {
+      "path": "sdk/ontology/objects/AuditObservation.ts",
+      "sha256": "bd9f54879d57ac2fd5dfca5a0d7f60ebd8886c780d974f2733be0d7372de803c"
+    },
+    {
+      "path": "sdk/ontology/objects/ExternalAuditorEngagement.ts",
+      "sha256": "0ccec309085a3562414b7111343d644f044ee0e3080e6838a87797aad17935e3"
+    },
+    {
+      "path": "sdk/ontology/objects/FinancialAttestation.ts",
+      "sha256": "d47803ef61b63897b5afc648e64e75584714e77fe114b83c8426df3a49dfbbce"
+    },
+    {
+      "path": "sdk/ontology/objects/ImputedIncomeRecord.ts",
+      "sha256": "2028c20764417b5992162f4d6efa065d457ab8954f3480bc5739014d41c1a8fb"
+    },
+    {
+      "path": "sdk/ontology/objects/LedgerEntry.ts",
+      "sha256": "686ef26fe0da5645156caa08d7ceecdd04e870871c160b3fc1083403ef687fc2"
+    },
+    {
+      "path": "sdk/ontology/objects/SecuritiesDonation.ts",
+      "sha256": "fa02ea67ff8438dd596e762aacabf21b7d08343eea9de0adfa84e934a6712704"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
