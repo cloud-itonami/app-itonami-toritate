@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ExternalAuditorEngagement } from './ExternalAuditorEngagement.js';
-import type { FinancialAttestation } from './FinancialAttestation.js';
+import type { LedgerEntry } from './LedgerEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +18,34 @@ import type {
 
 export namespace AuditObservation {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'findingDescription'
     | 'governanceStatus'
-    | 'observationId'
+    | 'isResolved'
+    | 'observationText'
     | 'observedAt'
-    | 'remediationRequired'
+    | 'ontologyVerificationState'
+    | 'relatedLedgerEntryId'
+    | 'repositoryAnchorId'
     | 'severityLevel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly engagingEngagement: $SingleLinkAccessor<ExternalAuditorEngagement>;
-    readonly financialAttestations: FinancialAttestation.ObjectSet;
+    readonly parentEngagement: $SingleLinkAccessor<ExternalAuditorEngagement>;
+    readonly sourceLedgerEntry: $SingleLinkAccessor<LedgerEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -64,21 +73,21 @@ export namespace AuditObservation {
     /**
      *   property status: active
      *
-     *   display name: 'FindingDescription'
-     */
-    readonly findingDescription: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObservationId'
+     *   display name: 'IsResolved'
      */
-    readonly observationId: $PropType['string'] | undefined;
+    readonly isResolved: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ObservationText'
+     */
+    readonly observationText: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +97,27 @@ export namespace AuditObservation {
     /**
      *   property status: active
      *
-     *   display name: 'RemediationRequired'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly remediationRequired: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RelatedLedgerEntryId'
+     */
+    readonly relatedLedgerEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SeverityLevel'
      */
-    readonly severityLevel: $PropType['integer'] | undefined;
+    readonly severityLevel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface AuditObservation extends $ObjectTypeDefinition {
     strictProps: AuditObservation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AuditObservation';
-    description: 'A finding or observation recorded during an audit engagement, conforming to the toritate audit-observation wire contract.';
+    description: 'An individual observation or finding recorded during an external audit engagement, linked to specific ledger entries or financial attestations.';
     displayName: 'Audit Observation';
     icon: {
       type: 'blueprint';
@@ -148,19 +169,25 @@ export interface AuditObservation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      engagingEngagement: $ObjectMetadata.Link<ExternalAuditorEngagement, false>;
-      financialAttestations: $ObjectMetadata.Link<FinancialAttestation, true>;
+      parentEngagement: $ObjectMetadata.Link<ExternalAuditorEngagement, false>;
+      sourceLedgerEntry: $ObjectMetadata.Link<LedgerEntry, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,21 +215,21 @@ export interface AuditObservation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FindingDescription'
-       */
-      findingDescription: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObservationId'
+       *   display name: 'IsResolved'
        */
-      observationId: $PropertyDef<'string', 'nullable', 'single'>;
+      isResolved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ObservationText'
+       */
+      observationText: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +239,27 @@ export interface AuditObservation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RemediationRequired'
+       *   display name: 'OntologyVerificationState'
        */
-      remediationRequired: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RelatedLedgerEntryId'
+       */
+      relatedLedgerEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SeverityLevel'
        */
-      severityLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      severityLevel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace fileAuditObservation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,20 +41,20 @@ export namespace fileAuditObservation {
       nullable: false;
       type: 'string';
     };
-    findingDescription: {
-      displayName: 'FindingDescription';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    observationId: {
-      displayName: 'ObservationId';
+    isResolved: {
+      displayName: 'IsResolved';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    observationText: {
+      displayName: 'ObservationText';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -59,17 +65,29 @@ export namespace fileAuditObservation {
       nullable: false;
       type: 'timestamp';
     };
-    remediationRequired: {
-      displayName: 'RemediationRequired';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    relatedLedgerEntryId: {
+      displayName: 'RelatedLedgerEntryId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     severityLevel: {
       displayName: 'SeverityLevel';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +104,11 @@ export namespace fileAuditObservation {
   };
 
   /**
-   * Records a new audit finding with severity classification and determines whether remediation is required.
+   * Files a new audit observation against an active external auditor engagement.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -97,17 +117,21 @@ export namespace fileAuditObservation {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly findingDescription?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly observationId: ActionParam.PrimitiveType<'string'>;
+    readonly isResolved?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly observationText: ActionParam.PrimitiveType<'string'>;
 
     readonly observedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly remediationRequired?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly severityLevel: ActionParam.PrimitiveType<'integer'>;
+    readonly relatedLedgerEntryId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly severityLevel: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace fileAuditObservation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a new audit finding with severity classification and determines whether remediation is required.
+     * Files a new audit observation against an active external auditor engagement.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: fileAuditObservation.Params,
@@ -132,29 +156,32 @@ export namespace fileAuditObservation {
 }
 
 /**
- * Records a new audit finding with severity classification and determines whether remediation is required.
+ * Files a new audit observation against an active external auditor engagement.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} [findingDescription]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} observationId
+ * @param {ActionParam.PrimitiveType<"boolean">} [isResolved]
+ * @param {ActionParam.PrimitiveType<"string">} observationText
  * @param {ActionParam.PrimitiveType<"timestamp">} observedAt
- * @param {ActionParam.PrimitiveType<"boolean">} [remediationRequired]
- * @param {ActionParam.PrimitiveType<"integer">} severityLevel
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [relatedLedgerEntryId]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} severityLevel
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface fileAuditObservation extends ActionDefinition<fileAuditObservation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'fileAuditObservation';
-    description: 'Records a new audit finding with severity classification and determines whether remediation is required.';
+    description: 'Files a new audit observation against an active external auditor engagement.';
     displayName: 'File Audit Observation';
     modifiedEntities: {
       AuditObservation: {

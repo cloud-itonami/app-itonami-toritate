@@ -1,0 +1,42 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-toritate
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.toritateaccountingaudit.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-toritate")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 5)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 556)
+    (:md/sha256 "4a2fa6ba38a3c80977c6b3a68ee84beabaff357e937afce3d0298d6c25b3dbbc"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 755)
+    (:md/sha256 "4fa9f6ef27374d05c805a00590340f31d1d43da5b020cbda067252ccae4f05bf"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/CONTRACTS.md")
+    (:md/role :doc)
+    (:md/bytes 2096)
+    (:md/sha256 "46dd0981f14741f673d5f662f0da158491e0a3eeeca2f523a202e9b3ce7e75e4"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/MATURITY.md")
+    (:md/role :doc)
+    (:md/bytes 2234)
+    (:md/sha256 "23ec917c726f5ca7e5e5bf245244f229320067f8c5468dd7f3f1298441daabd0"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "docs/valuation/README.md")
+    (:md/role :readme)
+    (:md/bytes 4499)
+    (:md/sha256 "8a6cce520855114e7cdd6fee001f22305cf85b1f6153c9342c4ef7a05154e208"))
+
+)

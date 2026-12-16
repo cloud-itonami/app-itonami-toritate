@@ -17,22 +17,22 @@ export namespace postLedgerEntry {
       nullable: false;
       type: 'double';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    creditAccount: {
-      displayName: 'CreditAccount';
+    currencyCode: {
+      displayName: 'CurrencyCode';
       multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    debitAccount: {
-      displayName: 'DebitAccount';
-      multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     egressPermitted: {
@@ -47,11 +47,11 @@ export namespace postLedgerEntry {
       nullable: false;
       type: 'string';
     };
-    entryId: {
-      displayName: 'EntryId';
+    entrySequence: {
+      displayName: 'EntrySequence';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -65,17 +65,29 @@ export namespace postLedgerEntry {
       nullable: false;
       type: 'string';
     };
-    immutable: {
-      displayName: 'Immutable';
+    isReversed: {
+      displayName: 'IsReversed';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    postedAt: {
-      displayName: 'PostedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    postingDate: {
+      displayName: 'PostingDate';
+      multiplicity: false;
+      nullable: true;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,30 +104,34 @@ export namespace postLedgerEntry {
   };
 
   /**
-   * Posts a new immutable debit/credit entry to the on-chain ledger, validating that the entry conforms to the toritate ledger-entry wire contract.
+   * Creates a new immutable ledger entry with validation digest binding and egress-permitted check.
    */
   export interface Params {
     readonly amountYen: ActionParam.PrimitiveType<'double'>;
 
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly creditAccount?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly debitAccount?: ActionParam.PrimitiveType<'string'> | null;
+    readonly currencyCode: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly entryId: ActionParam.PrimitiveType<'string'>;
+    readonly entrySequence: ActionParam.PrimitiveType<'integer'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly immutable?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isReversed?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly postedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly postingDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace postLedgerEntry {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Posts a new immutable debit/credit entry to the on-chain ledger, validating that the entry conforms to the toritate ledger-entry wire contract.
+     * Creates a new immutable ledger entry with validation digest binding and egress-permitted check.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: postLedgerEntry.Params,
@@ -140,30 +156,32 @@ export namespace postLedgerEntry {
 }
 
 /**
- * Posts a new immutable debit/credit entry to the on-chain ledger, validating that the entry conforms to the toritate ledger-entry wire contract.
+ * Creates a new immutable ledger entry with validation digest binding and egress-permitted check.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"double">} amountYen
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [creditAccount]
- * @param {ActionParam.PrimitiveType<"string">} [debitAccount]
+ * @param {ActionParam.PrimitiveType<"string">} currencyCode
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"string">} entryId
+ * @param {ActionParam.PrimitiveType<"integer">} entrySequence
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [immutable]
- * @param {ActionParam.PrimitiveType<"timestamp">} postedAt
+ * @param {ActionParam.PrimitiveType<"boolean">} [isReversed]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [postingDate]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface postLedgerEntry extends ActionDefinition<postLedgerEntry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'postLedgerEntry';
-    description: 'Posts a new immutable debit/credit entry to the on-chain ledger, validating that the entry conforms to the toritate ledger-entry wire contract.';
+    description: 'Creates a new immutable ledger entry with validation digest binding and egress-permitted check.';
     displayName: 'Post Ledger Entry';
     modifiedEntities: {
       LedgerEntry: {

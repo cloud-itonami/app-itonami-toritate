@@ -6,117 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-toritate")
   (:iri-base "https://itonami.cloud/ns/toritate-accounting-audit#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :toritate-accounting-audit/LedgerEntry
     (:extends [:kotoba/Resource])
-    (:implements [:toritate-accounting-audit/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :toritate-accounting-audit/entityId)
-    (:required [:toritate-accounting-audit/entityId :toritate-accounting-audit/entryId :toritate-accounting-audit/postedAt :toritate-accounting-audit/amountYen :toritate-accounting-audit/debitAccount :toritate-accounting-audit/creditAccount :toritate-accounting-audit/immutable])
-    (:invariant "A LedgerEntry with immutable=true must never have its amountYen, debitAccount, or creditAccount modified; every posting must satisfy debit =")
-    (:meaning "Enforces immutability and double-entry balance on every posted ledger entry."))
+    (:required [:toritate-accounting-audit/entityId :toritate-accounting-audit/entrySequence :toritate-accounting-audit/amountYen :toritate-accounting-audit/currencyCode :toritate-accounting-audit/postingDate :toritate-accounting-audit/isReversed])
+    (:invariant "entrySequence must be strictly increasing; isReversed entries must have a compensating forward entry")
+    (:meaning "Enforces immutability and monotonic sequencing of ledger entries"))
 
   (class :toritate-accounting-audit/ImputedIncomeRecord
     (:extends [:kotoba/Resource])
-    (:implements [:toritate-accounting-audit/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :toritate-accounting-audit/entityId)
-    (:required [:toritate-accounting-audit/entityId :toritate-accounting-audit/recordId :toritate-accounting-audit/computedAt :toritate-accounting-audit/estimatedValueYen :toritate-accounting-audit/sourceMethod :toritate-accounting-audit/requiresAttestation])
-    (:invariant "Every SecuritiesDonation must have donorAnonymized=true; any record with donorAnonymized=false must be quarantined and excluded from externa")
-    (:meaning "Guarantees that no donor PII is published in securities donation records."))
+    (:required [:toritate-accounting-audit/entityId :toritate-accounting-audit/donationId :toritate-accounting-audit/imputedAmountYen :toritate-accounting-audit/valuationMethod :toritate-accounting-audit/computationTimestamp :toritate-accounting-audit/isFinalized])
+    (:invariant "imputedAmountYen >= 0; valuationMethod must be one of the approved methods in docs/valuation")
+    (:meaning "Computes non-cash income from in-kind donations"))
 
   (class :toritate-accounting-audit/SecuritiesDonation
     (:extends [:kotoba/Resource])
-    (:implements [:toritate-accounting-audit/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :toritate-accounting-audit/entityId)
-    (:required [:toritate-accounting-audit/entityId :toritate-accounting-audit/donationId :toritate-accounting-audit/receivedAt :toritate-accounting-audit/fairMarketValueYen :toritate-accounting-audit/retailEquivValueYen :toritate-accounting-audit/donorAnonymized])
-    (:invariant "A FinancialAttestation may only transition to signed status when every linked AuditObservation with remediationRequired=true has been resolv")
-    (:meaning "Ensures that financial attestations are only signed after all required observations are resolved."))
-
-  (class :toritate-accounting-audit/AuditObservation
-    (:extends [:kotoba/Resource])
-    (:implements [:toritate-accounting-audit/DomainGovernedArtifact])
-    (:primary-key :toritate-accounting-audit/entityId)
-    (:required [:toritate-accounting-audit/entityId :toritate-accounting-audit/observationId :toritate-accounting-audit/observedAt :toritate-accounting-audit/severityLevel :toritate-accounting-audit/findingDescription :toritate-accounting-audit/remediationRequired])
-    (:invariant "An ExternalAuditorEngagement must have charterGatePassed=true before any AuditObservation can be filed under that engagement.")
-    (:meaning "Validates that auditor engagements pass charter gate checks before any audit observations are filed."))
+    (:required [:toritate-accounting-audit/entityId :toritate-accounting-audit/tickerSymbol :toritate-accounting-audit/shareCount :toritate-accounting-audit/donationDate :toritate-accounting-audit/donorDid :toritate-accounting-audit/isCharterCompliant])
+    (:invariant "isCharterCompliant must be true before a donation can generate a ledger entry")
+    (:meaning "Validates donations against toritate charter rules"))
 
   (class :toritate-accounting-audit/ExternalAuditorEngagement
     (:extends [:kotoba/Resource])
-    (:implements [:toritate-accounting-audit/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :toritate-accounting-audit/entityId)
-    (:required [:toritate-accounting-audit/entityId :toritate-accounting-audit/engagementId :toritate-accounting-audit/startedAt :toritate-accounting-audit/endedAt :toritate-accounting-audit/engagementScope :toritate-accounting-audit/charterGatePassed])
-    (:invariant "Every ImputedIncomeRecord must have a sourceMethod matching one of the recognized toritate valuation methods; records with estimatedValueYen")
-    (:meaning "Ensures imputed income records use a recognized valuation method and flag attestation requirements correctly."))
+    (:required [:toritate-accounting-audit/entityId :toritate-accounting-audit/auditorFirmName :toritate-accounting-audit/engagementStart :toritate-accounting-audit/engagementEnd :toritate-accounting-audit/auditScope :toritate-accounting-audit/isActive])
+    (:invariant "isRevoked attestations must not be referenced by active engagements; signerDid must match authorized actor list")
+    (:meaning "Governs the creation and revocation of financial attestations"))
 
   (class :toritate-accounting-audit/FinancialAttestation
     (:extends [:kotoba/Resource])
-    (:implements [:toritate-accounting-audit/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :toritate-accounting-audit/entityId)
-    (:required [:toritate-accounting-audit/entityId :toritate-accounting-audit/attestationId :toritate-accounting-audit/signedAt :toritate-accounting-audit/reportingPeriodStart :toritate-accounting-audit/reportingPeriodEnd :toritate-accounting-audit/attestationStatus])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A signed attestation confirming the accuracy of financial records for a given reporting period, conforming to the toritate financial-attestation contract."))
+    (:required [:toritate-accounting-audit/entityId :toritate-accounting-audit/reportingPeriod :toritate-accounting-audit/signedAt :toritate-accounting-audit/signerDid :toritate-accounting-audit/attestationDigest :toritate-accounting-audit/isRevoked])
+    (:invariant "severityLevel must be one of info, warning, critical; resolved observations must have a resolution timestamp")
+    (:meaning "Manages the lifecycle of audit findings from filing to resolution"))
 
-  (relation :toritate-accounting-audit/ledgerEntryHasImputedIncome
-    (:from :toritate-accounting-audit/LedgerEntry)
+  (class :toritate-accounting-audit/AuditObservation
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :toritate-accounting-audit/entityId)
+    (:required [:toritate-accounting-audit/entityId :toritate-accounting-audit/observationText :toritate-accounting-audit/severityLevel :toritate-accounting-audit/observedAt :toritate-accounting-audit/isResolved :toritate-accounting-audit/relatedLedgerEntryId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An individual observation or finding recorded during an external audit engagement, linked to specific ledger entries or financial attestations."))
+
+  (relation :toritate-accounting-audit/donationToImputedIncome
+    (:from :toritate-accounting-audit/SecuritiesDonation)
     (:to :toritate-accounting-audit/ImputedIncomeRecord)
     (:foreign-key :toritate-accounting-audit/entityId))
 
-  (relation :toritate-accounting-audit/securitiesDonationPostsToLedger
-    (:from :toritate-accounting-audit/SecuritiesDonation)
-    (:to :toritate-accounting-audit/LedgerEntry)
-    (:foreign-key :toritate-accounting-audit/entityId))
-
-  (relation :toritate-accounting-audit/auditEngagementProducesObservation
+  (relation :toritate-accounting-audit/engagementToAuditObservation
     (:from :toritate-accounting-audit/ExternalAuditorEngagement)
     (:to :toritate-accounting-audit/AuditObservation)
     (:foreign-key :toritate-accounting-audit/entityId))
 
-  (relation :toritate-accounting-audit/auditObservationTriggersAttestation
-    (:from :toritate-accounting-audit/AuditObservation)
+  (relation :toritate-accounting-audit/ledgerEntryToAuditObservation
+    (:from :toritate-accounting-audit/LedgerEntry)
+    (:to :toritate-accounting-audit/AuditObservation)
+    (:foreign-key :toritate-accounting-audit/entityId))
+
+  (relation :toritate-accounting-audit/engagementToFinancialAttestation
+    (:from :toritate-accounting-audit/ExternalAuditorEngagement)
     (:to :toritate-accounting-audit/FinancialAttestation)
     (:foreign-key :toritate-accounting-audit/entityId))
 
-  (relation :toritate-accounting-audit/imputedIncomeRequiresAttestation
-    (:from :toritate-accounting-audit/ImputedIncomeRecord)
-    (:to :toritate-accounting-audit/FinancialAttestation)
+  (relation :toritate-accounting-audit/donationToLedgerEntry
+    (:from :toritate-accounting-audit/SecuritiesDonation)
+    (:to :toritate-accounting-audit/LedgerEntry)
     (:foreign-key :toritate-accounting-audit/entityId))
+
+  (cross-relation :toritate-accounting-audit/toritateAccountingAuditToRepositoryAnchor
+    (:from :toritate-accounting-audit/LedgerEntry)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :toritate-accounting-audit/repositoryAnchorId))
+
+  (cross-relation :toritate-accounting-audit/toritateAccountingAuditToCanonicalParent
+    (:from :toritate-accounting-audit/LedgerEntry)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :toritate-accounting-audit/canonicalTargetId))
 
   (action :toritate-accounting-audit/post-ledger-entry
     (:target :toritate-accounting-audit/LedgerEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Posts a new immutable debit/credit entry to the on-chain ledger, validating that the entry conforms to the toritate ledger-entry wire contract."))
+    (:meaning "Creates a new immutable ledger entry with validation digest binding and egress-permitted check."))
 
   (action :toritate-accounting-audit/compute-imputed-income
     (:target :toritate-accounting-audit/ImputedIncomeRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Runs the toritate imputed-income method to calculate an estimated non-cash benefit value and flags whether attestation is required."))
+    (:meaning "Computes imputed income from a securities donation using the retail-equivalent valuation method."))
 
   (action :toritate-accounting-audit/record-securities-donation
     (:target :toritate-accounting-audit/SecuritiesDonation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a donated securities gift, computes fair market and retail-equivalent valuations, and ensures donor PII is excluded."))
-
-  (action :toritate-accounting-audit/file-audit-observation
-    (:target :toritate-accounting-audit/AuditObservation)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Records a new audit finding with severity classification and determines whether remediation is required."))
+    (:meaning "Records an incoming securities donation and validates charter gate compliance."))
 
   (action :toritate-accounting-audit/sign-financial-attestation
     (:target :toritate-accounting-audit/FinancialAttestation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Signs a financial attestation for a reporting period, transitioning its status from draft to signed."))
+    (:meaning "Creates a signed financial attestation for a reporting period with DID-based signer verification."))
 
-  (action :toritate-accounting-audit/validate-charter-gates
-    (:target :toritate-accounting-audit/ExternalAuditorEngagement)
+  (action :toritate-accounting-audit/file-audit-observation
+    (:target :toritate-accounting-audit/AuditObservation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Runs the toritate charter gate tests to verify that an auditor engagement meets Tier-B governance requirements before proceeding."))
+    (:meaning "Files a new audit observation against an active external auditor engagement."))
+
+  (action :toritate-accounting-audit/validate-charter-gates
+    (:target :toritate-accounting-audit/SecuritiesDonation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs charter gate validation on a securities donation to confirm compliance with toritate governance rules."))
 
 )

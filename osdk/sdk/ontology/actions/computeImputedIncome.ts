@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace computeImputedIncome {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    computedAt: {
-      displayName: 'ComputedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    computationTimestamp: {
+      displayName: 'ComputationTimestamp';
+      multiplicity: false;
+      nullable: true;
       type: 'timestamp';
     };
     createdAt: {
@@ -22,6 +28,12 @@ export namespace computeImputedIncome {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    donationId: {
+      displayName: 'DonationId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -35,12 +47,6 @@ export namespace computeImputedIncome {
       nullable: false;
       type: 'string';
     };
-    estimatedValueYen: {
-      displayName: 'EstimatedValueYen';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -53,20 +59,26 @@ export namespace computeImputedIncome {
       nullable: false;
       type: 'string';
     };
-    recordId: {
-      displayName: 'RecordId';
+    imputedAmountYen: {
+      displayName: 'ImputedAmountYen';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'double';
     };
-    requiresAttestation: {
-      displayName: 'RequiresAttestation';
+    isFinalized: {
+      displayName: 'IsFinalized';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    sourceMethod: {
-      displayName: 'SourceMethod';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -83,41 +95,53 @@ export namespace computeImputedIncome {
       nullable: false;
       type: 'string';
     };
+    valuationMethod: {
+      displayName: 'ValuationMethod';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
   };
 
   /**
-   * Runs the toritate imputed-income method to calculate an estimated non-cash benefit value and flags whether attestation is required.
+   * Computes imputed income from a securities donation using the retail-equivalent valuation method.
    */
   export interface Params {
-    readonly computedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly computationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly donationId: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly estimatedValueYen: ActionParam.PrimitiveType<'double'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly recordId: ActionParam.PrimitiveType<'string'>;
+    readonly imputedAmountYen: ActionParam.PrimitiveType<'double'>;
 
-    readonly requiresAttestation?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isFinalized?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly sourceMethod?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly valuationMethod: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs the toritate imputed-income method to calculate an estimated non-cash benefit value and flags whether attestation is required.
+     * Computes imputed income from a securities donation using the retail-equivalent valuation method.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: computeImputedIncome.Params,
@@ -132,29 +156,32 @@ export namespace computeImputedIncome {
 }
 
 /**
- * Runs the toritate imputed-income method to calculate an estimated non-cash benefit value and flags whether attestation is required.
+ * Computes imputed income from a securities donation using the retail-equivalent valuation method.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} computedAt
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [computationTimestamp]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} donationId
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"double">} estimatedValueYen
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} recordId
- * @param {ActionParam.PrimitiveType<"boolean">} [requiresAttestation]
- * @param {ActionParam.PrimitiveType<"string">} [sourceMethod]
+ * @param {ActionParam.PrimitiveType<"double">} imputedAmountYen
+ * @param {ActionParam.PrimitiveType<"boolean">} [isFinalized]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} valuationMethod
  */
 export interface computeImputedIncome extends ActionDefinition<computeImputedIncome.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'computeImputedIncome';
-    description: 'Runs the toritate imputed-income method to calculate an estimated non-cash benefit value and flags whether attestation is required.';
+    description: 'Computes imputed income from a securities donation using the retail-equivalent valuation method.';
     displayName: 'Compute Imputed Income';
     modifiedEntities: {
       ImputedIncomeRecord: {

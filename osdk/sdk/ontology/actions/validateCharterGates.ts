@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace validateCharterGates {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    charterGatePassed: {
-      displayName: 'CharterGatePassed';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -23,29 +23,23 @@ export namespace validateCharterGates {
       nullable: false;
       type: 'timestamp';
     };
+    donationDate: {
+      displayName: 'DonationDate';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    donorDid: {
+      displayName: 'DonorDid';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    endedAt: {
-      displayName: 'EndedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    engagementId: {
-      displayName: 'EngagementId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    engagementScope: {
-      displayName: 'EngagementScope';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     entityId: {
       displayName: 'EntityId';
@@ -65,11 +59,35 @@ export namespace validateCharterGates {
       nullable: false;
       type: 'string';
     };
-    startedAt: {
-      displayName: 'StartedAt';
+    isCharterCompliant: {
+      displayName: 'IsCharterCompliant';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    shareCount: {
+      displayName: 'ShareCount';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'integer';
+    };
+    tickerSymbol: {
+      displayName: 'TickerSymbol';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,20 +104,18 @@ export namespace validateCharterGates {
   };
 
   /**
-   * Runs the toritate charter gate tests to verify that an auditor engagement meets Tier-B governance requirements before proceeding.
+   * Runs charter gate validation on a securities donation to confirm compliance with toritate governance rules.
    */
   export interface Params {
-    readonly charterGatePassed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
+    readonly donationDate: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly donorDid?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly endedAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly engagementId: ActionParam.PrimitiveType<'string'>;
-
-    readonly engagementScope?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -107,7 +123,15 @@ export namespace validateCharterGates {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly isCharterCompliant?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly shareCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly tickerSymbol: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace validateCharterGates {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs the toritate charter gate tests to verify that an auditor engagement meets Tier-B governance requirements before proceeding.
+     * Runs charter gate validation on a securities donation to confirm compliance with toritate governance rules.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: validateCharterGates.Params,
@@ -132,32 +156,35 @@ export namespace validateCharterGates {
 }
 
 /**
- * Runs the toritate charter gate tests to verify that an auditor engagement meets Tier-B governance requirements before proceeding.
+ * Runs charter gate validation on a securities donation to confirm compliance with toritate governance rules.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"boolean">} [charterGatePassed]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} donationDate
+ * @param {ActionParam.PrimitiveType<"string">} [donorDid]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"timestamp">} endedAt
- * @param {ActionParam.PrimitiveType<"string">} engagementId
- * @param {ActionParam.PrimitiveType<"string">} [engagementScope]
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCharterCompliant]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} shareCount
+ * @param {ActionParam.PrimitiveType<"string">} tickerSymbol
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface validateCharterGates extends ActionDefinition<validateCharterGates.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'validateCharterGates';
-    description: 'Runs the toritate charter gate tests to verify that an auditor engagement meets Tier-B governance requirements before proceeding.';
+    description: 'Runs charter gate validation on a securities donation to confirm compliance with toritate governance rules.';
     displayName: 'Validate Charter Gates';
     modifiedEntities: {
-      ExternalAuditorEngagement: {
+      SecuritiesDonation: {
         created: true;
         modified: false;
       };
