@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { AuditObservation } from './AuditObservation.js';
+import type { FinancialAttestation } from './FinancialAttestation.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +18,46 @@ import type {
 
 export namespace ExternalAuditorEngagement {
   export type PropertyKeys =
-    | 'charterGatePassed'
+    | 'auditorFirmName'
+    | 'auditScope'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'endedAt'
-    | 'engagementId'
-    | 'engagementScope'
+    | 'engagementEnd'
+    | 'engagementStart'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'startedAt'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly auditObservations: AuditObservation.ObjectSet;
+    readonly financialAttestations: FinancialAttestation.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CharterGatePassed'
+     *   display name: 'AuditorFirmName'
      */
-    readonly charterGatePassed: $PropType['boolean'] | undefined;
+    readonly auditorFirmName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'AuditScope'
+     */
+    readonly auditScope: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,21 +73,15 @@ export namespace ExternalAuditorEngagement {
     /**
      *   property status: active
      *
-     *   display name: 'EndedAt'
+     *   display name: 'EngagementEnd'
      */
-    readonly endedAt: $PropType['timestamp'] | undefined;
+    readonly engagementEnd: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EngagementId'
+     *   display name: 'EngagementStart'
      */
-    readonly engagementId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EngagementScope'
-     */
-    readonly engagementScope: $PropType['string'] | undefined;
+    readonly engagementStart: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +103,21 @@ export namespace ExternalAuditorEngagement {
     /**
      *   property status: active
      *
-     *   display name: 'StartedAt'
+     *   display name: 'IsActive'
      */
-    readonly startedAt: $PropType['timestamp'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +160,7 @@ export interface ExternalAuditorEngagement extends $ObjectTypeDefinition {
     strictProps: ExternalAuditorEngagement.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ExternalAuditorEngagement';
-    description: 'A formal engagement record for an external auditor conducting a Tier-B audit of the toritate accounting system.';
+    description: 'An engagement record for an external auditor performing independent audit projections over toritate financial records.';
     displayName: 'External Auditor Engagement';
     icon: {
       type: 'blueprint';
@@ -146,13 +169,14 @@ export interface ExternalAuditorEngagement extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       auditObservations: $ObjectMetadata.Link<AuditObservation, true>;
+      financialAttestations: $ObjectMetadata.Link<FinancialAttestation, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +185,21 @@ export interface ExternalAuditorEngagement extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CharterGatePassed'
+       *   display name: 'AuditorFirmName'
        */
-      charterGatePassed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      auditorFirmName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'AuditScope'
+       */
+      auditScope: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,21 +215,15 @@ export interface ExternalAuditorEngagement extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EndedAt'
+       *   display name: 'EngagementEnd'
        */
-      endedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      engagementEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EngagementId'
+       *   display name: 'EngagementStart'
        */
-      engagementId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EngagementScope'
-       */
-      engagementScope: $PropertyDef<'string', 'nullable', 'single'>;
+      engagementStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +245,21 @@ export interface ExternalAuditorEngagement extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'StartedAt'
+       *   display name: 'IsActive'
        */
-      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

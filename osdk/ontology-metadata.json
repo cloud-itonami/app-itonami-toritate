@@ -2,7 +2,7 @@
   "actionTypes": {
     "compute-imputed-income": {
       "apiName": "compute-imputed-income",
-      "description": "Runs the toritate imputed-income method to calculate an estimated non-cash benefit value and flags whether attestation is required.",
+      "description": "Computes imputed income from a securities donation using the retail-equivalent valuation method.",
       "displayName": "Compute Imputed Income",
       "operations": [
         {
@@ -11,13 +11,22 @@
         }
       ],
       "parameters": {
-        "computedAt": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "computationTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "ComputedAt",
-          "required": true,
+          "displayName": "ComputationTimestamp",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -26,6 +35,15 @@
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "donationId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DonationId",
           "required": true,
           "typeClasses": []
         },
@@ -44,15 +62,6 @@
           },
           "description": "",
           "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "estimatedValueYen": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "EstimatedValueYen",
           "required": true,
           "typeClasses": []
         },
@@ -118,30 +127,39 @@
             }
           }
         },
-        "recordId": {
+        "imputedAmountYen": {
           "dataType": {
-            "type": "string"
+            "type": "double"
           },
           "description": "",
-          "displayName": "RecordId",
+          "displayName": "ImputedAmountYen",
           "required": true,
           "typeClasses": []
         },
-        "requiresAttestation": {
+        "isFinalized": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "RequiresAttestation",
+          "displayName": "IsFinalized",
           "required": false,
           "typeClasses": []
         },
-        "sourceMethod": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceMethod",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -162,6 +180,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "valuationMethod": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValuationMethod",
+          "required": true,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.compute-imputed-income",
@@ -169,7 +196,7 @@
     },
     "file-audit-observation": {
       "apiName": "file-audit-observation",
-      "description": "Records a new audit finding with severity classification and determines whether remediation is required.",
+      "description": "Files a new audit observation against an active external auditor engagement.",
       "displayName": "File Audit Observation",
       "operations": [
         {
@@ -178,6 +205,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -232,15 +268,6 @@
             }
           }
         },
-        "findingDescription": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "FindingDescription",
-          "required": false,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -276,12 +303,21 @@
             }
           }
         },
-        "observationId": {
+        "isResolved": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsResolved",
+          "required": false,
+          "typeClasses": []
+        },
+        "observationText": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ObservationId",
+          "displayName": "ObservationText",
           "required": true,
           "typeClasses": []
         },
@@ -294,18 +330,36 @@
           "required": true,
           "typeClasses": []
         },
-        "remediationRequired": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RemediationRequired",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "relatedLedgerEntryId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RelatedLedgerEntryId",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
         "severityLevel": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
           "displayName": "SeverityLevel",
@@ -336,7 +390,7 @@
     },
     "post-ledger-entry": {
       "apiName": "post-ledger-entry",
-      "description": "Posts a new immutable debit/credit entry to the on-chain ledger, validating that the entry conforms to the toritate ledger-entry wire contract.",
+      "description": "Creates a new immutable ledger entry with validation digest binding and egress-permitted check.",
       "displayName": "Post Ledger Entry",
       "operations": [
         {
@@ -354,6 +408,15 @@
           "required": true,
           "typeClasses": []
         },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -363,22 +426,13 @@
           "required": true,
           "typeClasses": []
         },
-        "creditAccount": {
+        "currencyCode": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CreditAccount",
-          "required": false,
-          "typeClasses": []
-        },
-        "debitAccount": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DebitAccount",
-          "required": false,
+          "displayName": "CurrencyCode",
+          "required": true,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -399,12 +453,12 @@
           "required": true,
           "typeClasses": []
         },
-        "entryId": {
+        "entrySequence": {
           "dataType": {
-            "type": "string"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "EntryId",
+          "displayName": "EntrySequence",
           "required": true,
           "typeClasses": []
         },
@@ -470,22 +524,40 @@
             }
           }
         },
-        "immutable": {
+        "isReversed": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "Immutable",
+          "displayName": "IsReversed",
           "required": false,
           "typeClasses": []
         },
-        "postedAt": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "postingDate": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "PostedAt",
-          "required": true,
+          "displayName": "PostingDate",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -512,7 +584,7 @@
     },
     "record-securities-donation": {
       "apiName": "record-securities-donation",
-      "description": "Registers a donated securities gift, computes fair market and retail-equivalent valuations, and ensures donor PII is excluded.",
+      "description": "Records an incoming securities donation and validates charter gate compliance.",
       "displayName": "Record Securities Donation",
       "operations": [
         {
@@ -521,6 +593,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -530,21 +611,21 @@
           "required": true,
           "typeClasses": []
         },
-        "donationId": {
+        "donationDate": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DonationDate",
+          "required": true,
+          "typeClasses": []
+        },
+        "donorDid": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DonationId",
-          "required": true,
-          "typeClasses": []
-        },
-        "donorAnonymized": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "DonorAnonymized",
+          "displayName": "DonorDid",
           "required": false,
           "typeClasses": []
         },
@@ -593,15 +674,6 @@
             }
           }
         },
-        "fairMarketValueYen": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "FairMarketValueYen",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -637,22 +709,49 @@
             }
           }
         },
-        "receivedAt": {
+        "isCharterCompliant": {
           "dataType": {
-            "type": "timestamp"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "ReceivedAt",
+          "displayName": "IsCharterCompliant",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "shareCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ShareCount",
           "required": true,
           "typeClasses": []
         },
-        "retailEquivValueYen": {
+        "tickerSymbol": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RetailEquivValueYen",
-          "required": false,
+          "displayName": "TickerSymbol",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -679,7 +778,7 @@
     },
     "sign-financial-attestation": {
       "apiName": "sign-financial-attestation",
-      "description": "Signs a financial attestation for a reporting period, transitioning its status from draft to signed.",
+      "description": "Creates a signed financial attestation for a reporting period with DID-based signer verification.",
       "displayName": "Sign Financial Attestation",
       "operations": [
         {
@@ -688,21 +787,21 @@
         }
       ],
       "parameters": {
-        "attestationId": {
+        "attestationDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AttestationId",
-          "required": true,
+          "displayName": "AttestationDigest",
+          "required": false,
           "typeClasses": []
         },
-        "attestationStatus": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AttestationStatus",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -795,22 +894,40 @@
             }
           }
         },
-        "reportingPeriodEnd": {
+        "isRevoked": {
           "dataType": {
-            "type": "timestamp"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "ReportingPeriodEnd",
+          "displayName": "IsRevoked",
           "required": false,
           "typeClasses": []
         },
-        "reportingPeriodStart": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ReportingPeriodStart",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "reportingPeriod": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ReportingPeriod",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "signedAt": {
@@ -819,6 +936,15 @@
           },
           "description": "",
           "displayName": "SignedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "signerDid": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SignerDid",
           "required": true,
           "typeClasses": []
         },
@@ -846,21 +972,21 @@
     },
     "validate-charter-gates": {
       "apiName": "validate-charter-gates",
-      "description": "Runs the toritate charter gate tests to verify that an auditor engagement meets Tier-B governance requirements before proceeding.",
+      "description": "Runs charter gate validation on a securities donation to confirm compliance with toritate governance rules.",
       "displayName": "Validate Charter Gates",
       "operations": [
         {
-          "objectTypeApiName": "ExternalAuditorEngagement",
+          "objectTypeApiName": "SecuritiesDonation",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "charterGatePassed": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CharterGatePassed",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -873,6 +999,24 @@
           "required": true,
           "typeClasses": []
         },
+        "donationDate": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DonationDate",
+          "required": true,
+          "typeClasses": []
+        },
+        "donorDid": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DonorDid",
+          "required": false,
+          "typeClasses": []
+        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
@@ -880,33 +1024,6 @@
           "description": "",
           "displayName": "EgressPermitted",
           "required": true,
-          "typeClasses": []
-        },
-        "endedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "EndedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "engagementId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EngagementId",
-          "required": true,
-          "typeClasses": []
-        },
-        "engagementScope": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EngagementScope",
-          "required": false,
           "typeClasses": []
         },
         "entityId": {
@@ -980,12 +1097,48 @@
             }
           }
         },
-        "startedAt": {
+        "isCharterCompliant": {
           "dataType": {
-            "type": "timestamp"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "StartedAt",
+          "displayName": "IsCharterCompliant",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "shareCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ShareCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "tickerSymbol": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TickerSymbol",
           "required": true,
           "typeClasses": []
         },
@@ -1014,117 +1167,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-toritate under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AuditObservation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1133,20 +1278,21 @@
       },
       "linkTypes": [
         {
-          "apiName": "engagingEngagement",
+          "apiName": "parentEngagement",
           "cardinality": "ONE",
-          "displayName": "engagingEngagement",
+          "displayName": "parentEngagement",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ExternalAuditorEngagement.audit-engagement-produces-observation.AuditObservation",
+          "linkTypeRid": "ri.ExternalAuditorEngagement.engagement-to-audit-observation.AuditObservation",
           "objectTypeApiName": "ExternalAuditorEngagement",
           "status": "ACTIVE"
         },
         {
-          "apiName": "financialAttestations",
-          "cardinality": "MANY",
-          "displayName": "financialAttestations",
-          "linkTypeRid": "ri.AuditObservation.audit-observation-triggers-attestation.FinancialAttestation",
-          "objectTypeApiName": "FinancialAttestation",
+          "apiName": "sourceLedgerEntry",
+          "cardinality": "ONE",
+          "displayName": "sourceLedgerEntry",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.LedgerEntry.ledger-entry-to-audit-observation.AuditObservation",
+          "objectTypeApiName": "LedgerEntry",
           "status": "ACTIVE"
         }
       ],
@@ -1154,7 +1300,7 @@
         "aliases": [],
         "apiName": "AuditObservation",
         "datasources": [],
-        "description": "A finding or observation recorded during an audit engagement, conforming to the toritate audit-observation wire contract.",
+        "description": "An individual observation or finding recorded during an external audit engagement, linked to specific ledger entries or financial attestations.",
         "displayName": "Audit Observation",
         "icon": {
           "color": "#2D72D2",
@@ -1164,6 +1310,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AuditObservation.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1212,18 +1370,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "findingDescription": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "FindingDescription",
-            "rid": "ri.AuditObservation.findingDescription",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1236,12 +1382,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "observationId": {
+          "isResolved": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsResolved",
+            "rid": "ri.AuditObservation.isResolved",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "observationText": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ObservationId",
-            "rid": "ri.AuditObservation.observationId",
+            "displayName": "ObservationText",
+            "rid": "ri.AuditObservation.observationText",
             "status": {
               "type": "active"
             },
@@ -1260,12 +1418,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "remediationRequired": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "RemediationRequired",
-            "rid": "ri.AuditObservation.remediationRequired",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AuditObservation.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "relatedLedgerEntryId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RelatedLedgerEntryId",
+            "rid": "ri.AuditObservation.relatedLedgerEntryId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AuditObservation.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1274,7 +1456,7 @@
           },
           "severityLevel": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
             "displayName": "SeverityLevel",
             "rid": "ri.AuditObservation.severityLevel",
@@ -1318,7 +1500,7 @@
     "ExternalAuditorEngagement": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1330,8 +1512,16 @@
           "apiName": "auditObservations",
           "cardinality": "MANY",
           "displayName": "auditObservations",
-          "linkTypeRid": "ri.ExternalAuditorEngagement.audit-engagement-produces-observation.AuditObservation",
+          "linkTypeRid": "ri.ExternalAuditorEngagement.engagement-to-audit-observation.AuditObservation",
           "objectTypeApiName": "AuditObservation",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "financialAttestations",
+          "cardinality": "MANY",
+          "displayName": "financialAttestations",
+          "linkTypeRid": "ri.ExternalAuditorEngagement.engagement-to-financial-attestation.FinancialAttestation",
+          "objectTypeApiName": "FinancialAttestation",
           "status": "ACTIVE"
         }
       ],
@@ -1339,7 +1529,7 @@
         "aliases": [],
         "apiName": "ExternalAuditorEngagement",
         "datasources": [],
-        "description": "A formal engagement record for an external auditor conducting a Tier-B audit of the toritate accounting system.",
+        "description": "An engagement record for an external auditor performing independent audit projections over toritate financial records.",
         "displayName": "External Auditor Engagement",
         "icon": {
           "color": "#2D72D2",
@@ -1349,12 +1539,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "charterGatePassed": {
+          "auditScope": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "CharterGatePassed",
-            "rid": "ri.ExternalAuditorEngagement.charterGatePassed",
+            "displayName": "AuditScope",
+            "rid": "ri.ExternalAuditorEngagement.auditScope",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "auditorFirmName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "AuditorFirmName",
+            "rid": "ri.ExternalAuditorEngagement.auditorFirmName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ExternalAuditorEngagement.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1385,36 +1599,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "endedAt": {
+          "engagementEnd": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "EndedAt",
-            "rid": "ri.ExternalAuditorEngagement.endedAt",
+            "displayName": "EngagementEnd",
+            "rid": "ri.ExternalAuditorEngagement.engagementEnd",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "engagementId": {
+          "engagementStart": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "EngagementId",
-            "rid": "ri.ExternalAuditorEngagement.engagementId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "engagementScope": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EngagementScope",
-            "rid": "ri.ExternalAuditorEngagement.engagementScope",
+            "displayName": "EngagementStart",
+            "rid": "ri.ExternalAuditorEngagement.engagementStart",
             "status": {
               "type": "active"
             },
@@ -1457,12 +1659,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "startedAt": {
+          "isActive": {
             "dataType": {
-              "type": "timestamp"
+              "type": "boolean"
             },
-            "displayName": "StartedAt",
-            "rid": "ri.ExternalAuditorEngagement.startedAt",
+            "displayName": "IsActive",
+            "rid": "ri.ExternalAuditorEngagement.isActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ExternalAuditorEngagement.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ExternalAuditorEngagement.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1503,7 +1729,7 @@
     "FinancialAttestation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1512,21 +1738,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "triggeringObservation",
+          "apiName": "parentEngagement",
           "cardinality": "ONE",
-          "displayName": "triggeringObservation",
+          "displayName": "parentEngagement",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AuditObservation.audit-observation-triggers-attestation.FinancialAttestation",
-          "objectTypeApiName": "AuditObservation",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "requiringRecord",
-          "cardinality": "ONE",
-          "displayName": "requiringRecord",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ImputedIncomeRecord.imputed-income-requires-attestation.FinancialAttestation",
-          "objectTypeApiName": "ImputedIncomeRecord",
+          "linkTypeRid": "ri.ExternalAuditorEngagement.engagement-to-financial-attestation.FinancialAttestation",
+          "objectTypeApiName": "ExternalAuditorEngagement",
           "status": "ACTIVE"
         }
       ],
@@ -1534,7 +1751,7 @@
         "aliases": [],
         "apiName": "FinancialAttestation",
         "datasources": [],
-        "description": "A signed attestation confirming the accuracy of financial records for a given reporting period, conforming to the toritate financial-attestation contract.",
+        "description": "A signed attestation of financial accuracy for a given reporting period, produced by an authorized actor within the toritate system.",
         "displayName": "Financial Attestation",
         "icon": {
           "color": "#2D72D2",
@@ -1544,24 +1761,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "attestationId": {
+          "attestationDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AttestationId",
-            "rid": "ri.FinancialAttestation.attestationId",
+            "displayName": "AttestationDigest",
+            "rid": "ri.FinancialAttestation.attestationDigest",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "attestationStatus": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AttestationStatus",
-            "rid": "ri.FinancialAttestation.attestationStatus",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FinancialAttestation.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1628,24 +1845,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reportingPeriodEnd": {
+          "isRevoked": {
             "dataType": {
-              "type": "timestamp"
+              "type": "boolean"
             },
-            "displayName": "ReportingPeriodEnd",
-            "rid": "ri.FinancialAttestation.reportingPeriodEnd",
+            "displayName": "IsRevoked",
+            "rid": "ri.FinancialAttestation.isRevoked",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reportingPeriodStart": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "ReportingPeriodStart",
-            "rid": "ri.FinancialAttestation.reportingPeriodStart",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FinancialAttestation.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "reportingPeriod": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ReportingPeriod",
+            "rid": "ri.FinancialAttestation.reportingPeriod",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FinancialAttestation.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1658,6 +1899,18 @@
             },
             "displayName": "SignedAt",
             "rid": "ri.FinancialAttestation.signedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "signerDid": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SignerDid",
+            "rid": "ri.FinancialAttestation.signerDid",
             "status": {
               "type": "active"
             },
@@ -1698,7 +1951,7 @@
     "ImputedIncomeRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1707,20 +1960,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceLedgerEntry",
+          "apiName": "sourceDonation",
           "cardinality": "ONE",
-          "displayName": "sourceLedgerEntry",
+          "displayName": "sourceDonation",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.LedgerEntry.ledger-entry-has-imputed-income.ImputedIncomeRecord",
-          "objectTypeApiName": "LedgerEntry",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "financialAttestations",
-          "cardinality": "MANY",
-          "displayName": "financialAttestations",
-          "linkTypeRid": "ri.ImputedIncomeRecord.imputed-income-requires-attestation.FinancialAttestation",
-          "objectTypeApiName": "FinancialAttestation",
+          "linkTypeRid": "ri.SecuritiesDonation.donation-to-imputed-income.ImputedIncomeRecord",
+          "objectTypeApiName": "SecuritiesDonation",
           "status": "ACTIVE"
         }
       ],
@@ -1728,7 +1973,7 @@
         "aliases": [],
         "apiName": "ImputedIncomeRecord",
         "datasources": [],
-        "description": "A calculated imputed income entry derived from non-cash benefits or in-kind contributions, computed via the toritate imputed-income method.",
+        "description": "A record of imputed (non-cash) income computed from securities donations and other in-kind contributions under toritate valuation methodology.",
         "displayName": "Imputed Income Record",
         "icon": {
           "color": "#2D72D2",
@@ -1738,12 +1983,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "computedAt": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ImputedIncomeRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "computationTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "ComputedAt",
-            "rid": "ri.ImputedIncomeRecord.computedAt",
+            "displayName": "ComputationTimestamp",
+            "rid": "ri.ImputedIncomeRecord.computationTimestamp",
             "status": {
               "type": "active"
             },
@@ -1756,6 +2013,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.ImputedIncomeRecord.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "donationId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DonationId",
+            "rid": "ri.ImputedIncomeRecord.donationId",
             "status": {
               "type": "active"
             },
@@ -1786,18 +2055,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "estimatedValueYen": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "EstimatedValueYen",
-            "rid": "ri.ImputedIncomeRecord.estimatedValueYen",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1822,36 +2079,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "recordId": {
+          "imputedAmountYen": {
             "dataType": {
-              "type": "string"
+              "type": "double"
             },
-            "displayName": "RecordId",
-            "rid": "ri.ImputedIncomeRecord.recordId",
+            "displayName": "ImputedAmountYen",
+            "rid": "ri.ImputedIncomeRecord.imputedAmountYen",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requiresAttestation": {
+          "isFinalized": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "RequiresAttestation",
-            "rid": "ri.ImputedIncomeRecord.requiresAttestation",
+            "displayName": "IsFinalized",
+            "rid": "ri.ImputedIncomeRecord.isFinalized",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceMethod": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceMethod",
-            "rid": "ri.ImputedIncomeRecord.sourceMethod",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ImputedIncomeRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ImputedIncomeRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1881,6 +2150,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "valuationMethod": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValuationMethod",
+            "rid": "ri.ImputedIncomeRecord.valuationMethod",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.ImputedIncomeRecord",
@@ -1892,7 +2173,7 @@
     "LedgerEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1901,20 +2182,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "imputedIncomeRecords",
+          "apiName": "auditObservations",
           "cardinality": "MANY",
-          "displayName": "imputedIncomeRecords",
-          "linkTypeRid": "ri.LedgerEntry.ledger-entry-has-imputed-income.ImputedIncomeRecord",
-          "objectTypeApiName": "ImputedIncomeRecord",
+          "displayName": "auditObservations",
+          "linkTypeRid": "ri.LedgerEntry.ledger-entry-to-audit-observation.AuditObservation",
+          "objectTypeApiName": "AuditObservation",
           "status": "ACTIVE"
         },
         {
-          "apiName": "donatingSecurities",
+          "apiName": "sourceDonation",
           "cardinality": "ONE",
-          "displayName": "donatingSecurities",
+          "displayName": "sourceDonation",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SecuritiesDonation.securities-donation-posts-to-ledger.LedgerEntry",
+          "linkTypeRid": "ri.SecuritiesDonation.donation-to-ledger-entry.LedgerEntry",
           "objectTypeApiName": "SecuritiesDonation",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.toritate-accounting-audit-to-repository-anchor.LedgerEntry",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.toritate-accounting-audit-to-canonical-parent.LedgerEntry",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1922,7 +2221,7 @@
         "aliases": [],
         "apiName": "LedgerEntry",
         "datasources": [],
-        "description": "A single immutable financial record on the on-chain ledger, representing a debit or credit posting within the toritate accounting system.",
+        "description": "An immutable on-chain financial ledger entry recording a monetary movement within the toritate accounting system.",
         "displayName": "Ledger Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1944,6 +2243,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.LedgerEntry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1956,24 +2267,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "creditAccount": {
+          "currencyCode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CreditAccount",
-            "rid": "ri.LedgerEntry.creditAccount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "debitAccount": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DebitAccount",
-            "rid": "ri.LedgerEntry.debitAccount",
+            "displayName": "CurrencyCode",
+            "rid": "ri.LedgerEntry.currencyCode",
             "status": {
               "type": "active"
             },
@@ -2004,12 +2303,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entryId": {
+          "entrySequence": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "EntryId",
-            "rid": "ri.LedgerEntry.entryId",
+            "displayName": "EntrySequence",
+            "rid": "ri.LedgerEntry.entrySequence",
             "status": {
               "type": "active"
             },
@@ -2040,24 +2339,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "immutable": {
+          "isReversed": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "Immutable",
-            "rid": "ri.LedgerEntry.immutable",
+            "displayName": "IsReversed",
+            "rid": "ri.LedgerEntry.isReversed",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "postedAt": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.LedgerEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "postingDate": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "PostedAt",
-            "rid": "ri.LedgerEntry.postedAt",
+            "displayName": "PostingDate",
+            "rid": "ri.LedgerEntry.postingDate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.LedgerEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2098,7 +2421,7 @@
     "SecuritiesDonation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2107,10 +2430,18 @@
       },
       "linkTypes": [
         {
+          "apiName": "imputedIncomeRecords",
+          "cardinality": "MANY",
+          "displayName": "imputedIncomeRecords",
+          "linkTypeRid": "ri.SecuritiesDonation.donation-to-imputed-income.ImputedIncomeRecord",
+          "objectTypeApiName": "ImputedIncomeRecord",
+          "status": "ACTIVE"
+        },
+        {
           "apiName": "ledgerEntries",
           "cardinality": "MANY",
           "displayName": "ledgerEntries",
-          "linkTypeRid": "ri.SecuritiesDonation.securities-donation-posts-to-ledger.LedgerEntry",
+          "linkTypeRid": "ri.SecuritiesDonation.donation-to-ledger-entry.LedgerEntry",
           "objectTypeApiName": "LedgerEntry",
           "status": "ACTIVE"
         }
@@ -2119,7 +2450,7 @@
         "aliases": [],
         "apiName": "SecuritiesDonation",
         "datasources": [],
-        "description": "A record of a donated securities gift processed through the toritate securities-donation method, tracking valuation and ledger linkage.",
+        "description": "An on-chain record of a securities (stock) donation to the toritate non-profit entity.",
         "displayName": "Securities Donation",
         "icon": {
           "color": "#2D72D2",
@@ -2129,6 +2460,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SecuritiesDonation.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2141,24 +2484,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "donationId": {
+          "donationDate": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DonationId",
-            "rid": "ri.SecuritiesDonation.donationId",
+            "displayName": "DonationDate",
+            "rid": "ri.SecuritiesDonation.donationDate",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "donorAnonymized": {
+          "donorDid": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "DonorAnonymized",
-            "rid": "ri.SecuritiesDonation.donorAnonymized",
+            "displayName": "DonorDid",
+            "rid": "ri.SecuritiesDonation.donorDid",
             "status": {
               "type": "active"
             },
@@ -2201,18 +2544,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "fairMarketValueYen": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "FairMarketValueYen",
-            "rid": "ri.SecuritiesDonation.fairMarketValueYen",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -2225,24 +2556,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "receivedAt": {
+          "isCharterCompliant": {
             "dataType": {
-              "type": "timestamp"
+              "type": "boolean"
             },
-            "displayName": "ReceivedAt",
-            "rid": "ri.SecuritiesDonation.receivedAt",
+            "displayName": "IsCharterCompliant",
+            "rid": "ri.SecuritiesDonation.isCharterCompliant",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "retailEquivValueYen": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "RetailEquivValueYen",
-            "rid": "ri.SecuritiesDonation.retailEquivValueYen",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SecuritiesDonation.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SecuritiesDonation.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shareCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ShareCount",
+            "rid": "ri.SecuritiesDonation.shareCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "tickerSymbol": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TickerSymbol",
+            "rid": "ri.SecuritiesDonation.tickerSymbol",
             "status": {
               "type": "active"
             },
@@ -2279,54 +2646,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "toritateAccountingAuditGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "toritateAccountingAuditGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.toritate-accounting-audit-to-repository-anchor.LedgerEntry",
+          "objectTypeApiName": "LedgerEntry",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "toritateAccountingAuditDomainItems",
+          "cardinality": "MANY",
+          "displayName": "toritateAccountingAuditDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.toritate-accounting-audit-to-canonical-parent.LedgerEntry",
+          "objectTypeApiName": "LedgerEntry",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiToritate",
-    "description": "Tier-B non-profit accounting and audit projection ontology over on-chain financial records, covering ledger entries, imputed income, securities donations, audit observations, and external auditor enga",
+    "description": "Tier-B non-profit accounting and audit ontology covering on-chain ledger entries, imputed income, securities donations, external auditor engagements, financial attestations, and audit observations for",
     "displayName": "Toritate Accounting & Audit Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-toritate-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

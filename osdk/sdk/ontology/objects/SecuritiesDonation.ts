@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { ImputedIncomeRecord } from './ImputedIncomeRecord.js';
 import type { LedgerEntry } from './LedgerEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,24 +18,34 @@ import type {
 
 export namespace SecuritiesDonation {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'donationId'
-    | 'donorAnonymized'
+    | 'donationDate'
+    | 'donorDid'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'fairMarketValueYen'
     | 'governanceStatus'
-    | 'receivedAt'
-    | 'retailEquivValueYen'
+    | 'isCharterCompliant'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'shareCount'
+    | 'tickerSymbol'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly imputedIncomeRecords: ImputedIncomeRecord.ObjectSet;
     readonly ledgerEntries: LedgerEntry.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,15 +55,15 @@ export namespace SecuritiesDonation {
     /**
      *   property status: active
      *
-     *   display name: 'DonationId'
+     *   display name: 'DonationDate'
      */
-    readonly donationId: $PropType['string'] | undefined;
+    readonly donationDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DonorAnonymized'
+     *   display name: 'DonorDid'
      */
-    readonly donorAnonymized: $PropType['boolean'] | undefined;
+    readonly donorDid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +85,39 @@ export namespace SecuritiesDonation {
     /**
      *   property status: active
      *
-     *   display name: 'FairMarketValueYen'
-     */
-    readonly fairMarketValueYen: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReceivedAt'
+     *   display name: 'IsCharterCompliant'
      */
-    readonly receivedAt: $PropType['timestamp'] | undefined;
+    readonly isCharterCompliant: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RetailEquivValueYen'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly retailEquivValueYen: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ShareCount'
+     */
+    readonly shareCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TickerSymbol'
+     */
+    readonly tickerSymbol: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +160,7 @@ export interface SecuritiesDonation extends $ObjectTypeDefinition {
     strictProps: SecuritiesDonation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SecuritiesDonation';
-    description: 'A record of a donated securities gift processed through the toritate securities-donation method, tracking valuation and ledger linkage.';
+    description: 'An on-chain record of a securities (stock) donation to the toritate non-profit entity.';
     displayName: 'Securities Donation';
     icon: {
       type: 'blueprint';
@@ -146,12 +169,13 @@ export interface SecuritiesDonation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      imputedIncomeRecords: $ObjectMetadata.Link<ImputedIncomeRecord, true>;
       ledgerEntries: $ObjectMetadata.Link<LedgerEntry, true>;
     };
     pluralDisplayName: '';
@@ -161,21 +185,27 @@ export interface SecuritiesDonation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DonationId'
+       *   display name: 'DonationDate'
        */
-      donationId: $PropertyDef<'string', 'nullable', 'single'>;
+      donationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DonorAnonymized'
+       *   display name: 'DonorDid'
        */
-      donorAnonymized: $PropertyDef<'boolean', 'nullable', 'single'>;
+      donorDid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +227,39 @@ export interface SecuritiesDonation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FairMarketValueYen'
-       */
-      fairMarketValueYen: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReceivedAt'
+       *   display name: 'IsCharterCompliant'
        */
-      receivedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isCharterCompliant: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RetailEquivValueYen'
+       *   display name: 'OntologyVerificationState'
        */
-      retailEquivValueYen: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ShareCount'
+       */
+      shareCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TickerSymbol'
+       */
+      tickerSymbol: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

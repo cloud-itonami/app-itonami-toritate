@@ -11,14 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace signFinancialAttestation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    attestationId: {
-      displayName: 'AttestationId';
+    attestationDigest: {
+      displayName: 'AttestationDigest';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    attestationStatus: {
-      displayName: 'AttestationStatus';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -53,23 +53,41 @@ export namespace signFinancialAttestation {
       nullable: false;
       type: 'string';
     };
-    reportingPeriodEnd: {
-      displayName: 'ReportingPeriodEnd';
+    isRevoked: {
+      displayName: 'IsRevoked';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'boolean';
     };
-    reportingPeriodStart: {
-      displayName: 'ReportingPeriodStart';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    reportingPeriod: {
+      displayName: 'ReportingPeriod';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     signedAt: {
       displayName: 'SignedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    signerDid: {
+      displayName: 'SignerDid';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +104,12 @@ export namespace signFinancialAttestation {
   };
 
   /**
-   * Signs a financial attestation for a reporting period, transitioning its status from draft to signed.
+   * Creates a signed financial attestation for a reporting period with DID-based signer verification.
    */
   export interface Params {
-    readonly attestationId: ActionParam.PrimitiveType<'string'>;
+    readonly attestationDigest?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly attestationStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +121,17 @@ export namespace signFinancialAttestation {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly reportingPeriodEnd?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isRevoked?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly reportingPeriodStart: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly reportingPeriod: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly signedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly signerDid: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace signFinancialAttestation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Signs a financial attestation for a reporting period, transitioning its status from draft to signed.
+     * Creates a signed financial attestation for a reporting period with DID-based signer verification.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: signFinancialAttestation.Params,
@@ -132,29 +156,32 @@ export namespace signFinancialAttestation {
 }
 
 /**
- * Signs a financial attestation for a reporting period, transitioning its status from draft to signed.
+ * Creates a signed financial attestation for a reporting period with DID-based signer verification.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} attestationId
- * @param {ActionParam.PrimitiveType<"string">} [attestationStatus]
+ * @param {ActionParam.PrimitiveType<"string">} [attestationDigest]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [reportingPeriodEnd]
- * @param {ActionParam.PrimitiveType<"timestamp">} reportingPeriodStart
+ * @param {ActionParam.PrimitiveType<"boolean">} [isRevoked]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} reportingPeriod
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} signedAt
+ * @param {ActionParam.PrimitiveType<"string">} signerDid
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface signFinancialAttestation extends ActionDefinition<signFinancialAttestation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'signFinancialAttestation';
-    description: 'Signs a financial attestation for a reporting period, transitioning its status from draft to signed.';
+    description: 'Creates a signed financial attestation for a reporting period with DID-based signer verification.';
     displayName: 'Sign Financial Attestation';
     modifiedEntities: {
       FinancialAttestation: {

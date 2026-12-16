@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { LedgerEntry } from './LedgerEntry.js';
-import type { FinancialAttestation } from './FinancialAttestation.js';
+import type { SecuritiesDonation } from './SecuritiesDonation.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +17,51 @@ import type {
 
 export namespace ImputedIncomeRecord {
   export type PropertyKeys =
-    | 'computedAt'
+    | 'canonicalTargetId'
+    | 'computationTimestamp'
     | 'createdAt'
+    | 'donationId'
     | 'egressPermitted'
     | 'entityId'
-    | 'estimatedValueYen'
     | 'executionMode'
     | 'governanceStatus'
-    | 'recordId'
-    | 'requiresAttestation'
-    | 'sourceMethod'
+    | 'imputedAmountYen'
+    | 'isFinalized'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'valuationMethod';
 
   export interface Links {
-    readonly financialAttestations: FinancialAttestation.ObjectSet;
-    readonly sourceLedgerEntry: $SingleLinkAccessor<LedgerEntry>;
+    readonly sourceDonation: $SingleLinkAccessor<SecuritiesDonation>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ComputedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly computedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ComputationTimestamp'
+     */
+    readonly computationTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DonationId'
+     */
+    readonly donationId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -64,12 +77,6 @@ export namespace ImputedIncomeRecord {
     /**
      *   property status: active
      *
-     *   display name: 'EstimatedValueYen'
-     */
-    readonly estimatedValueYen: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -82,21 +89,27 @@ export namespace ImputedIncomeRecord {
     /**
      *   property status: active
      *
-     *   display name: 'RecordId'
+     *   display name: 'ImputedAmountYen'
      */
-    readonly recordId: $PropType['string'] | undefined;
+    readonly imputedAmountYen: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequiresAttestation'
+     *   display name: 'IsFinalized'
      */
-    readonly requiresAttestation: $PropType['boolean'] | undefined;
+    readonly isFinalized: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceMethod'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceMethod: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,6 +122,12 @@ export namespace ImputedIncomeRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValuationMethod'
+     */
+    readonly valuationMethod: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,7 +158,7 @@ export interface ImputedIncomeRecord extends $ObjectTypeDefinition {
     strictProps: ImputedIncomeRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ImputedIncomeRecord';
-    description: 'A calculated imputed income entry derived from non-cash benefits or in-kind contributions, computed via the toritate imputed-income method.';
+    description: 'A record of imputed (non-cash) income computed from securities donations and other in-kind contributions under toritate valuation methodology.';
     displayName: 'Imputed Income Record';
     icon: {
       type: 'blueprint';
@@ -148,14 +167,13 @@ export interface ImputedIncomeRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      financialAttestations: $ObjectMetadata.Link<FinancialAttestation, true>;
-      sourceLedgerEntry: $ObjectMetadata.Link<LedgerEntry, false>;
+      sourceDonation: $ObjectMetadata.Link<SecuritiesDonation, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +182,27 @@ export interface ImputedIncomeRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ComputedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      computedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ComputationTimestamp'
+       */
+      computationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DonationId'
+       */
+      donationId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,12 +218,6 @@ export interface ImputedIncomeRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EstimatedValueYen'
-       */
-      estimatedValueYen: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -206,21 +230,27 @@ export interface ImputedIncomeRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RecordId'
+       *   display name: 'ImputedAmountYen'
        */
-      recordId: $PropertyDef<'string', 'nullable', 'single'>;
+      imputedAmountYen: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequiresAttestation'
+       *   display name: 'IsFinalized'
        */
-      requiresAttestation: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isFinalized: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceMethod'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceMethod: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,6 +263,12 @@ export interface ImputedIncomeRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValuationMethod'
+       */
+      valuationMethod: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.ImputedIncomeRecord';
     status: 'ACTIVE';

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-toritate under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,24 @@ export const objLedgerEntry = defineObject({
   apiName: "LedgerEntry",
   displayName: "Ledger Entry",
   pluralDisplayName: "Ledger Entrys",
-  description: "A single immutable financial record on the on-chain ledger, representing a debit or credit posting within the toritate accounting system.",
+  description: "An immutable on-chain financial ledger entry recording a monetary movement within the toritate accounting system.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    entryId: str(),
-    postedAt: ts(),
+    entrySequence: int(),
     amountYen: dbl(),
-    debitAccount: str(),
-    creditAccount: str(),
-    immutable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    currencyCode: str(),
+    postingDate: ts(),
+    isReversed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,21 +155,24 @@ export const objImputedIncomeRecord = defineObject({
   apiName: "ImputedIncomeRecord",
   displayName: "Imputed Income Record",
   pluralDisplayName: "Imputed Income Records",
-  description: "A calculated imputed income entry derived from non-cash benefits or in-kind contributions, computed via the toritate imputed-income method.",
+  description: "A record of imputed (non-cash) income computed from securities donations and other in-kind contributions under toritate valuation methodology.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    recordId: str(),
-    computedAt: ts(),
-    estimatedValueYen: dbl(),
-    sourceMethod: str(),
-    requiresAttestation: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    donationId: str(),
+    imputedAmountYen: dbl(),
+    valuationMethod: str(),
+    computationTimestamp: ts(),
+    isFinalized: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -133,45 +182,24 @@ export const objSecuritiesDonation = defineObject({
   apiName: "SecuritiesDonation",
   displayName: "Securities Donation",
   pluralDisplayName: "Securities Donations",
-  description: "A record of a donated securities gift processed through the toritate securities-donation method, tracking valuation and ledger linkage.",
+  description: "An on-chain record of a securities (stock) donation to the toritate non-profit entity.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    donationId: str(),
-    receivedAt: ts(),
-    fairMarketValueYen: dbl(),
-    retailEquivValueYen: dbl(),
-    donorAnonymized: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAuditObservation = defineObject({
-  apiName: "AuditObservation",
-  displayName: "Audit Observation",
-  pluralDisplayName: "Audit Observations",
-  description: "A finding or observation recorded during an audit engagement, conforming to the toritate audit-observation wire contract.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    observationId: str(),
-    observedAt: ts(),
-    severityLevel: int(),
-    findingDescription: str(),
-    remediationRequired: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    tickerSymbol: str(),
+    shareCount: int(),
+    donationDate: ts(),
+    donorDid: str(),
+    isCharterCompliant: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -181,21 +209,24 @@ export const objExternalAuditorEngagement = defineObject({
   apiName: "ExternalAuditorEngagement",
   displayName: "External Auditor Engagement",
   pluralDisplayName: "External Auditor Engagements",
-  description: "A formal engagement record for an external auditor conducting a Tier-B audit of the toritate accounting system.",
+  description: "An engagement record for an external auditor performing independent audit projections over toritate financial records.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    engagementId: str(),
-    startedAt: ts(),
-    endedAt: ts(),
-    engagementScope: str(),
-    charterGatePassed: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    auditorFirmName: str(),
+    engagementStart: ts(),
+    engagementEnd: ts(),
+    auditScope: str(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -205,30 +236,60 @@ export const objFinancialAttestation = defineObject({
   apiName: "FinancialAttestation",
   displayName: "Financial Attestation",
   pluralDisplayName: "Financial Attestations",
-  description: "A signed attestation confirming the accuracy of financial records for a given reporting period, conforming to the toritate financial-attestation contract.",
+  description: "A signed attestation of financial accuracy for a given reporting period, produced by an authorized actor within the toritate system.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    attestationId: str(),
+    reportingPeriod: str(),
     signedAt: ts(),
-    reportingPeriodStart: ts(),
-    reportingPeriodEnd: ts(),
-    attestationStatus: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    signerDid: str(),
+    attestationDigest: str(),
+    isRevoked: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkLedgerEntryHasImputedIncome = defineLink({
-  apiName: "ledgerEntryHasImputedIncome",
+export const objAuditObservation = defineObject({
+  apiName: "AuditObservation",
+  displayName: "Audit Observation",
+  pluralDisplayName: "Audit Observations",
+  description: "An individual observation or finding recorded during an external audit engagement, linked to specific ledger entries or financial attestations.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    observationText: str(),
+    severityLevel: str(),
+    observedAt: ts(),
+    isResolved: bool(),
+    relatedLedgerEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkDonationToImputedIncome = defineLink({
+  apiName: "donationToImputedIncome",
   one: {
-    object: objLedgerEntry,
+    object: objSecuritiesDonation,
     metadata: {
       apiName: "imputedIncomeRecords",
       displayName: "imputedIncomeRecords",
@@ -239,40 +300,17 @@ export const linkLedgerEntryHasImputedIncome = defineLink({
   toMany: {
     object: objImputedIncomeRecord,
     metadata: {
-      apiName: "sourceLedgerEntry",
-      displayName: "sourceLedgerEntry",
-      pluralDisplayName: "sourceLedgerEntry",
+      apiName: "sourceDonation",
+      displayName: "sourceDonation",
+      pluralDisplayName: "sourceDonation",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSecuritiesDonationPostsToLedger = defineLink({
-  apiName: "securitiesDonationPostsToLedger",
-  one: {
-    object: objSecuritiesDonation,
-    metadata: {
-      apiName: "ledgerEntries",
-      displayName: "ledgerEntries",
-      pluralDisplayName: "ledgerEntries",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objLedgerEntry,
-    metadata: {
-      apiName: "donatingSecurities",
-      displayName: "donatingSecurities",
-      pluralDisplayName: "donatingSecurities",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkAuditEngagementProducesObservation = defineLink({
-  apiName: "auditEngagementProducesObservation",
+export const linkEngagementToAuditObservation = defineLink({
+  apiName: "engagementToAuditObservation",
   one: {
     object: objExternalAuditorEngagement,
     metadata: {
@@ -285,42 +323,42 @@ export const linkAuditEngagementProducesObservation = defineLink({
   toMany: {
     object: objAuditObservation,
     metadata: {
-      apiName: "engagingEngagement",
-      displayName: "engagingEngagement",
-      pluralDisplayName: "engagingEngagement",
+      apiName: "parentEngagement",
+      displayName: "parentEngagement",
+      pluralDisplayName: "parentEngagement",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkAuditObservationTriggersAttestation = defineLink({
-  apiName: "auditObservationTriggersAttestation",
+export const linkLedgerEntryToAuditObservation = defineLink({
+  apiName: "ledgerEntryToAuditObservation",
   one: {
+    object: objLedgerEntry,
+    metadata: {
+      apiName: "auditObservations",
+      displayName: "auditObservations",
+      pluralDisplayName: "auditObservations",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objAuditObservation,
     metadata: {
-      apiName: "financialAttestations",
-      displayName: "financialAttestations",
-      pluralDisplayName: "financialAttestations",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objFinancialAttestation,
-    metadata: {
-      apiName: "triggeringObservation",
-      displayName: "triggeringObservation",
-      pluralDisplayName: "triggeringObservation",
+      apiName: "sourceLedgerEntry",
+      displayName: "sourceLedgerEntry",
+      pluralDisplayName: "sourceLedgerEntry",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkImputedIncomeRequiresAttestation = defineLink({
-  apiName: "imputedIncomeRequiresAttestation",
+export const linkEngagementToFinancialAttestation = defineLink({
+  apiName: "engagementToFinancialAttestation",
   one: {
-    object: objImputedIncomeRecord,
+    object: objExternalAuditorEngagement,
     metadata: {
       apiName: "financialAttestations",
       displayName: "financialAttestations",
@@ -331,26 +369,95 @@ export const linkImputedIncomeRequiresAttestation = defineLink({
   toMany: {
     object: objFinancialAttestation,
     metadata: {
-      apiName: "requiringRecord",
-      displayName: "requiringRecord",
-      pluralDisplayName: "requiringRecord",
+      apiName: "parentEngagement",
+      displayName: "parentEngagement",
+      pluralDisplayName: "parentEngagement",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkDonationToLedgerEntry = defineLink({
+  apiName: "donationToLedgerEntry",
+  one: {
+    object: objSecuritiesDonation,
+    metadata: {
+      apiName: "ledgerEntries",
+      displayName: "ledgerEntries",
+      pluralDisplayName: "ledgerEntries",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLedgerEntry,
+    metadata: {
+      apiName: "sourceDonation",
+      displayName: "sourceDonation",
+      pluralDisplayName: "sourceDonation",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "toritateAccountingAuditToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "toritateAccountingAuditGovernedRecords",
+      displayName: "toritateAccountingAuditGovernedRecords",
+      pluralDisplayName: "toritateAccountingAuditGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLedgerEntry,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "toritateAccountingAuditToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "toritateAccountingAuditDomainItems",
+      displayName: "toritateAccountingAuditDomainItems",
+      pluralDisplayName: "toritateAccountingAuditDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLedgerEntry,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionPostLedgerEntry = defineCreateObjectAction({
   objectType: objLedgerEntry,
   apiName: "post-ledger-entry",
   displayName: "Post Ledger Entry",
-  description: "Posts a new immutable debit/credit entry to the on-chain ledger, validating that the entry conforms to the toritate ledger-entry wire contract.",
+  description: "Creates a new immutable ledger entry with validation digest binding and egress-permitted check.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    entryId: reqStr(),
-    postedAt: reqTs(),
+    entrySequence: reqInt(),
     amountYen: reqDbl(),
+    currencyCode: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -363,13 +470,13 @@ export const actionComputeImputedIncome = defineCreateObjectAction({
   objectType: objImputedIncomeRecord,
   apiName: "compute-imputed-income",
   displayName: "Compute Imputed Income",
-  description: "Runs the toritate imputed-income method to calculate an estimated non-cash benefit value and flags whether attestation is required.",
+  description: "Computes imputed income from a securities donation using the retail-equivalent valuation method.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    recordId: reqStr(),
-    computedAt: reqTs(),
-    estimatedValueYen: reqDbl(),
+    donationId: reqStr(),
+    imputedAmountYen: reqDbl(),
+    valuationMethod: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -382,32 +489,13 @@ export const actionRecordSecuritiesDonation = defineCreateObjectAction({
   objectType: objSecuritiesDonation,
   apiName: "record-securities-donation",
   displayName: "Record Securities Donation",
-  description: "Registers a donated securities gift, computes fair market and retail-equivalent valuations, and ensures donor PII is excluded.",
+  description: "Records an incoming securities donation and validates charter gate compliance.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    donationId: reqStr(),
-    receivedAt: reqTs(),
-    fairMarketValueYen: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionFileAuditObservation = defineCreateObjectAction({
-  objectType: objAuditObservation,
-  apiName: "file-audit-observation",
-  displayName: "File Audit Observation",
-  description: "Records a new audit finding with severity classification and determines whether remediation is required.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    observationId: reqStr(),
-    observedAt: reqTs(),
-    severityLevel: reqInt(),
+    tickerSymbol: reqStr(),
+    shareCount: reqInt(),
+    donationDate: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -420,13 +508,32 @@ export const actionSignFinancialAttestation = defineCreateObjectAction({
   objectType: objFinancialAttestation,
   apiName: "sign-financial-attestation",
   displayName: "Sign Financial Attestation",
-  description: "Signs a financial attestation for a reporting period, transitioning its status from draft to signed.",
+  description: "Creates a signed financial attestation for a reporting period with DID-based signer verification.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    attestationId: reqStr(),
+    reportingPeriod: reqStr(),
     signedAt: reqTs(),
-    reportingPeriodStart: reqTs(),
+    signerDid: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionFileAuditObservation = defineCreateObjectAction({
+  objectType: objAuditObservation,
+  apiName: "file-audit-observation",
+  displayName: "File Audit Observation",
+  description: "Files a new audit observation against an active external auditor engagement.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    observationText: reqStr(),
+    severityLevel: reqStr(),
+    observedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -436,16 +543,16 @@ export const actionSignFinancialAttestation = defineCreateObjectAction({
 });
 
 export const actionValidateCharterGates = defineCreateObjectAction({
-  objectType: objExternalAuditorEngagement,
+  objectType: objSecuritiesDonation,
   apiName: "validate-charter-gates",
   displayName: "Validate Charter Gates",
-  description: "Runs the toritate charter gate tests to verify that an auditor engagement meets Tier-B governance requirements before proceeding.",
+  description: "Runs charter gate validation on a securities donation to confirm compliance with toritate governance rules.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    engagementId: reqStr(),
-    startedAt: reqTs(),
-    endedAt: reqTs(),
+    tickerSymbol: reqStr(),
+    shareCount: reqInt(),
+    donationDate: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -15,8 +15,10 @@ export {
   AuditObservation,
   ExternalAuditorEngagement,
   FinancialAttestation,
+  RepositoryAnchor,
   ImputedIncomeRecord,
   LedgerEntry,
+  SekaiShushuDomain,
   SecuritiesDonation,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

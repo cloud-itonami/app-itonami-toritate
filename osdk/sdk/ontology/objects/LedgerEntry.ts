@@ -1,8 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ImputedIncomeRecord } from './ImputedIncomeRecord.js';
+import type { AuditObservation } from './AuditObservation.js';
 import type { SecuritiesDonation } from './SecuritiesDonation.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,22 +21,26 @@ import type {
 export namespace LedgerEntry {
   export type PropertyKeys =
     | 'amountYen'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'creditAccount'
-    | 'debitAccount'
+    | 'currencyCode'
     | 'egressPermitted'
     | 'entityId'
-    | 'entryId'
+    | 'entrySequence'
     | 'executionMode'
     | 'governanceStatus'
-    | 'immutable'
-    | 'postedAt'
+    | 'isReversed'
+    | 'ontologyVerificationState'
+    | 'postingDate'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly donatingSecurities: $SingleLinkAccessor<SecuritiesDonation>;
-    readonly imputedIncomeRecords: ImputedIncomeRecord.ObjectSet;
+    readonly auditObservations: AuditObservation.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly sourceDonation: $SingleLinkAccessor<SecuritiesDonation>;
   }
 
   export interface Props {
@@ -47,21 +53,21 @@ export namespace LedgerEntry {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CreditAccount'
+     *   display name: 'CurrencyCode'
      */
-    readonly creditAccount: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DebitAccount'
-     */
-    readonly debitAccount: $PropType['string'] | undefined;
+    readonly currencyCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -77,9 +83,9 @@ export namespace LedgerEntry {
     /**
      *   property status: active
      *
-     *   display name: 'EntryId'
+     *   display name: 'EntrySequence'
      */
-    readonly entryId: $PropType['string'] | undefined;
+    readonly entrySequence: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -95,15 +101,27 @@ export namespace LedgerEntry {
     /**
      *   property status: active
      *
-     *   display name: 'Immutable'
+     *   display name: 'IsReversed'
      */
-    readonly immutable: $PropType['boolean'] | undefined;
+    readonly isReversed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PostedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly postedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PostingDate'
+     */
+    readonly postingDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +164,7 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
     strictProps: LedgerEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'LedgerEntry';
-    description: 'A single immutable financial record on the on-chain ledger, representing a debit or credit posting within the toritate accounting system.';
+    description: 'An immutable on-chain financial ledger entry recording a monetary movement within the toritate accounting system.';
     displayName: 'Ledger Entry';
     icon: {
       type: 'blueprint';
@@ -155,14 +173,16 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      donatingSecurities: $ObjectMetadata.Link<SecuritiesDonation, false>;
-      imputedIncomeRecords: $ObjectMetadata.Link<ImputedIncomeRecord, true>;
+      auditObservations: $ObjectMetadata.Link<AuditObservation, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      sourceDonation: $ObjectMetadata.Link<SecuritiesDonation, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -177,21 +197,21 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CreditAccount'
+       *   display name: 'CurrencyCode'
        */
-      creditAccount: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DebitAccount'
-       */
-      debitAccount: $PropertyDef<'string', 'nullable', 'single'>;
+      currencyCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,9 +227,9 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntryId'
+       *   display name: 'EntrySequence'
        */
-      entryId: $PropertyDef<'string', 'nullable', 'single'>;
+      entrySequence: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -225,15 +245,27 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Immutable'
+       *   display name: 'IsReversed'
        */
-      immutable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isReversed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PostedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      postedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PostingDate'
+       */
+      postingDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

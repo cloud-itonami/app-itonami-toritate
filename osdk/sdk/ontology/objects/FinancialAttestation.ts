@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AuditObservation } from './AuditObservation.js';
-import type { ImputedIncomeRecord } from './ImputedIncomeRecord.js';
+import type { ExternalAuditorEngagement } from './ExternalAuditorEngagement.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +17,39 @@ import type {
 
 export namespace FinancialAttestation {
   export type PropertyKeys =
-    | 'attestationId'
-    | 'attestationStatus'
+    | 'attestationDigest'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'reportingPeriodEnd'
-    | 'reportingPeriodStart'
+    | 'isRevoked'
+    | 'ontologyVerificationState'
+    | 'reportingPeriod'
+    | 'repositoryAnchorId'
     | 'signedAt'
+    | 'signerDid'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly requiringRecord: $SingleLinkAccessor<ImputedIncomeRecord>;
-    readonly triggeringObservation: $SingleLinkAccessor<AuditObservation>;
+    readonly parentEngagement: $SingleLinkAccessor<ExternalAuditorEngagement>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AttestationId'
+     *   display name: 'AttestationDigest'
      */
-    readonly attestationId: $PropType['string'] | undefined;
+    readonly attestationDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AttestationStatus'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly attestationStatus: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +83,39 @@ export namespace FinancialAttestation {
     /**
      *   property status: active
      *
-     *   display name: 'ReportingPeriodEnd'
+     *   display name: 'IsRevoked'
      */
-    readonly reportingPeriodEnd: $PropType['timestamp'] | undefined;
+    readonly isRevoked: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReportingPeriodStart'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly reportingPeriodStart: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReportingPeriod'
+     */
+    readonly reportingPeriod: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SignedAt'
      */
     readonly signedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SignerDid'
+     */
+    readonly signerDid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +158,7 @@ export interface FinancialAttestation extends $ObjectTypeDefinition {
     strictProps: FinancialAttestation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FinancialAttestation';
-    description: 'A signed attestation confirming the accuracy of financial records for a given reporting period, conforming to the toritate financial-attestation contract.';
+    description: 'A signed attestation of financial accuracy for a given reporting period, produced by an authorized actor within the toritate system.';
     displayName: 'Financial Attestation';
     icon: {
       type: 'blueprint';
@@ -148,14 +167,13 @@ export interface FinancialAttestation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      requiringRecord: $ObjectMetadata.Link<ImputedIncomeRecord, false>;
-      triggeringObservation: $ObjectMetadata.Link<AuditObservation, false>;
+      parentEngagement: $ObjectMetadata.Link<ExternalAuditorEngagement, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +182,15 @@ export interface FinancialAttestation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AttestationId'
+       *   display name: 'AttestationDigest'
        */
-      attestationId: $PropertyDef<'string', 'nullable', 'single'>;
+      attestationDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AttestationStatus'
+       *   display name: 'CanonicalTargetId'
        */
-      attestationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +224,39 @@ export interface FinancialAttestation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReportingPeriodEnd'
+       *   display name: 'IsRevoked'
        */
-      reportingPeriodEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isRevoked: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReportingPeriodStart'
+       *   display name: 'OntologyVerificationState'
        */
-      reportingPeriodStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReportingPeriod'
+       */
+      reportingPeriod: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SignedAt'
        */
       signedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SignerDid'
+       */
+      signerDid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
